@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Histomap — Four Thousand Years of World History</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Oswald:wght@500;700&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{--paper:#f3e8c9;--ink:#1f150c;--mut:#6d5a3e;--line:#b9a470;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1c1711;--ink:#f0e4c6;--mut:#b3a07c;--line:#4a3f2b;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#1c1711;--ink:#f0e4c6;--mut:#b3a07c;--line:#4a3f2b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Old Standard TT",Georgia,"Times New Roman",serif}
+header{text-align:center;padding:26px 12px 10px;border-top:6px double var(--ink)}
+h1{margin:0;display:flex;justify-content:center;align-items:baseline;gap:.25em;font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:clamp(46px,9vw,112px);line-height:1;letter-spacing:.02em}
+h1 span{font-size:.5em}
+.sub{font:700 clamp(13px,2.2vw,24px) Oswald,Impact,sans-serif;letter-spacing:.22em;margin-top:10px}
+.sub2{font:500 clamp(10px,1.5vw,16px) Oswald,sans-serif;letter-spacing:.18em;margin-top:4px;color:var(--mut)}
+#leg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:16px auto 6px;max-width:1100px}
+#leg button{font:500 12px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;border:1px solid #3b2a18;color:#2b1d12;padding:3px 9px;cursor:pointer;border-radius:2px}
+.hint{font-style:italic;color:var(--mut);font-size:14px;margin:8px 0}
+.hint button{font:inherit;background:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:1px 10px;cursor:pointer}
+#box{overflow-x:auto;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+svg{display:block;cursor:crosshair}
+.band:hover{filter:brightness(1.08)}
+.nm{font-family:Oswald,Impact,sans-serif;font-weight:700;letter-spacing:.06em;fill:#2b1d12;pointer-events:none}
+.nt{font-family:"Old Standard TT",Georgia,serif;font-style:italic;font-weight:700;font-size:12.5px;fill:#2b1d12;cursor:help}
+.nt:hover{text-decoration:underline}
+.yl{font:700 11px Oswald,sans-serif;fill:#2b1d12;paint-order:stroke;stroke:#fff8;stroke-width:3px;pointer-events:none}
+#tip{position:fixed;z-index:9;pointer-events:none;display:none;max-width:340px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);padding:9px 12px;box-shadow:5px 5px 0 #0004;font-size:14px;line-height:1.4}
+#tip h3{margin:0 0 2px;font:700 15px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding-left:8px;border-left:10px solid}
+#tip small{color:var(--mut);display:block;margin-bottom:4px}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:16px 16px 36px;font-style:italic}
+</style></head><body>
+<header>
+<h1><span>The</span>HISTOMAP</h1>
+<div class="sub">FOUR THOUSAND YEARS OF WORLD HISTORY</div>
+<div class="sub2">RELATIVE POWER OF CONTEMPORARY STATES, NATIONS AND EMPIRES</div>
+<div id="leg"></div>
+<div class="hint">Wider band = greater share of world power. Hover or tap any band or text for details. Click a name to jump to its peak. <button id="th">Theme</button></div>
+</header>
+<div id="box"><svg id="sv"></svg></div>
+<div id="tip"></div>
+<footer>A recreation inspired by John B. Sparks’s 1931 Histomap (Rand McNally). Power values are illustrative estimates, not exact historical data. Sparks’s chart ended in 1931; the 1931–2020 extension is my own addition, drawn on a stretched time scale so modern events stay readable.</footer>
+<script>
+const C=[
+["usa","United States","#9cc3e6","Founded in 1776; by the early 20th century the world’s rising economic giant.",[[1776,2],[1850,15],[1900,45],[1931,85],[1945,110],[1975,115],[1991,150],[2000,160],[2010,140],[2020,115]],[[1865,"Civil War ends","Union victory reunites the nation and launches rapid industrial expansion."],[1918,"Decides the World War","American money and troops tip World War I; the US leads the world economy."],[1945,"Superpower","With Europe in ruins, the US holds atomic weapons and about half the world’s output; the Cold War begins."],[1991,"Sole superpower","The Soviet Union collapses, leaving the US the dominant military and economic power."],[2008,"Financial crisis","A global recession dents American prestige while China’s economy keeps rising."]]],
+["bri","Britain","#e9a0b4","Naval and industrial supremacy built an empire on which the sun never set.",[[1400,5],[1588,25],[1700,50],[1815,85],[1900,100],[1931,70],[1945,40],[1965,18],[1990,16],[2020,14]],[[1588,"Armada defeated","England beats Spain’s Armada and begins its rise at sea."],[1815,"Workshop of the world","Industrial Revolution plus the Royal Navy after Waterloo."],[1900,"Empire at its peak","Rules roughly a quarter of the globe."],[1947,"Empire dissolves","Exhausted by two world wars, Britain grants India independence and withdraws from most colonies."],[2016,"Brexit","Britain votes to leave the European Union, which it joined in 1973; it formally exits in 2020."]]],
+["spa","Spain","#e8c75a","Gold and silver from the Americas made Spain the top power of the 1500s.",[[1450,5],[1500,50],[1580,80],[1650,40],[1800,15],[1931,5],[1960,4],[1985,5],[1987,0]],[[1520,"Charles V","Habsburg Spain rules much of Europe and the New World."],[1585,"Silver empire","Philip II’s treasure fleets fund wars; the Armada is lost in 1588."]]],
+["fra","Franks & France","#a7b7e8","From Charlemagne’s Frankish realm to Louis XIV and Napoleon.",[[450,5],[800,50],[850,30],[1000,10],[1300,35],[1500,40],[1660,70],[1700,75],[1815,60],[1870,40],[1931,45],[1945,25],[1951,22],[1957,0]],[[800,"Charlemagne","Crowned emperor in 800; unites most of Western Europe."],[1685,"Louis XIV","The Sun King makes France Europe’s leading power."],[1805,"Napoleon","Conquers most of the continent before defeat in 1815."]]],
+["ger","Germany","#bdbdb4","The Holy Roman Empire, then a unified, industrial Germany from 1871.",[[800,5],[962,30],[1200,40],[1500,30],[1648,10],[1871,45],[1914,65],[1931,35],[1940,60],[1945,5],[1951,8],[1957,0]],[[962,"Holy Roman Empire","Otto I revives the empire in Germany and Italy."],[1900,"German Empire","Bismarck’s unification creates an industrial and military giant."],[1940,"Third Reich","Hitler’s Germany overruns most of Europe, then is crushed in 1945 and divided."]]],
+["eu","European Union","#7e9fd8","Born from the 1951 coal and steel community, European integration pooled the weight of France, Germany, Italy, Spain and others into one economic bloc.",[[1951,14],[1957,30],[1973,45],[1986,58],[1993,70],[2004,80],[2015,76],[2020,64]],[[1957,"Treaty of Rome","France, West Germany, Italy and the Benelux countries form the Common Market."],[1993,"European Union","The Maastricht Treaty creates the EU, with a single market and, later, the euro; Germany reunified in 1990 becomes its leading economy."],[2012,"Euro crisis","Debt crises in Greece and elsewhere shake the eurozone."]]],
+["rom","Romans","#e58a6a","From a city-state to master of the Mediterranean; the West fell in 476 AD.",[[-500,5],[-300,15],[-200,35],[-100,50],[0,80],[100,95],[200,80],[300,60],[400,40],[476,10],[500,0]],[[-200,"Carthage crushed","Rome wins the Punic Wars and dominates the western Mediterranean."],[100,"Pax Romana","Trajan’s empire reaches its greatest extent and long peace."],[400,"Barbarians at the gate","Goths and Vandals sack Rome; the Western Empire ends in 476."]]],
+["gre","Greeks","#ef7d4b","Minoan and Mycenaean Aegeans, classical Greece, then the Byzantine Empire until 1453.",[[-2000,22],[-1600,40],[-1450,20],[-1150,6],[-800,5],[-500,30],[-450,45],[-336,60],[-323,70],[-200,25],[-146,8],[100,5],[330,20],[550,40],[1000,35],[1200,20],[1453,0]],[[-1600,"Minoan Crete","Palaces at Knossos; sea-power over the Aegean until Thera’s eruption and Mycenaean takeover."],[-450,"Golden Age","Athens and Sparta defeat Persia; philosophy, drama and democracy flourish."],[-325,"Alexander","Macedonian conquest spreads Greek culture from Egypt to India."],[550,"Justinian","Byzantium reconquers parts of the West and builds Hagia Sophia."]]],
+["egy","Egyptians","#f3a6b9","Pharaonic Egypt peaks in the New Kingdom, then falls to Persia in 525 BC.",[[-2000,45],[-1700,35],[-1500,60],[-1300,70],[-1100,30],[-900,20],[-700,15],[-525,10],[-500,0]],[[-1950,"Middle Kingdom","Twelfth Dynasty reunifies Egypt; Nubia is conquered and the Fayum reclaimed."],[-1450,"Empire at its height","Thutmose III conquers Syria and Palestine; wealth pours into Thebes."],[-1270,"Ramesses II","Great builder who fought the Hittites at Kadesh around 1274 BC."],[-700,"Decline","Divided, invaded by Assyria, then absorbed by Persia."]]],
+["hit","Hittites","#f6e36d","Anatolian chariot and iron-working power that rivaled Egypt, then vanished c. 1200 BC.",[[-1800,5],[-1600,25],[-1350,50],[-1200,5],[-1180,0]],[[-1500,"Indo-Europeans in Anatolia","Hittites master chariot warfare and early ironworking."],[-1350,"Suppiluliuma","The greatest Hittite king contests Syria with Egypt."]]],
+["mes","Babylonians","#6fb28a","Hammurabi’s Babylon, fierce Assyria, then Nebuchadnezzar’s empire until Cyrus took the city in 539 BC.",[[-2000,30],[-1750,55],[-1500,25],[-1000,30],[-800,45],[-650,65],[-600,60],[-539,5],[-530,0]],[[-1750,"Hammurabi","Babylonian king issues a famous law code; Babylon is Mesopotamia’s leading city."],[-660,"Assyrian terror","Iron-armed Assyrian armies rule from Egypt to Elam."],[-600,"Nebuchadnezzar","Rebuilds Babylon with the Ishtar Gate and destroys Jerusalem."]]],
+["per","Persians","#8fcbd8","Achaemenid Persia was the largest empire yet seen; Parthians and Sassanids later rivaled Rome.",[[-700,5],[-550,40],[-500,70],[-450,75],[-330,40],[-300,0],[-250,10],[100,30],[226,35],[500,45],[620,40],[651,0]],[[-500,"Cyrus to Darius","A royal road and provincial governors bind Egypt to India."],[-330,"Alexander","Macedonian conquest topples the Persian Empire."],[400,"Sassanids","A new Persian dynasty rivals Rome and Byzantium."]]],
+["ara","Arabs","#a6d46f","Within a century of 622 AD, Arab armies built an empire from Spain to Central Asia.",[[600,5],[650,45],[750,80],[900,60],[1000,40],[1258,15],[1400,0]],[[660,"Lightning conquest","Syria, Egypt and Persia fall within decades."],[770,"Abbasid Baghdad","Golden age of mathematics, medicine, trade and learning."]]],
+["tur","Turks","#e6a35c","Took Constantinople in 1453 and dominated the eastern Mediterranean for centuries.",[[1300,3],[1453,40],[1566,75],[1700,50],[1800,25],[1914,10],[1931,5],[2020,6]],[[1453,"Mehmed II","Takes Constantinople and ends the Byzantine Empire."],[1566,"Suleiman","The Magnificent rules from Hungary to Yemen."]]],
+["rus","Russia / USSR","#b6c9d9","Peter the Great’s modernization, victory over Napoleon, then revolution in 1917.",[[1500,3],[1700,30],[1815,60],[1900,55],[1917,30],[1931,35],[1945,70],[1961,85],[1975,90],[1985,85],[1991,55],[1995,18],[2020,35]],[[1710,"Peter the Great","Modernizes the state and wins access to the Baltic."],[1812,"Defeats Napoleon","Russia’s winter ends the French invasion."],[1917,"Revolution","The tsar falls and the Soviet state emerges."],[1945,"Superpower","The Red Army reaches Berlin; the USSR dominates Eastern Europe and rivals the US."],[1961,"Space race","Gagarin orbits Earth; Soviet power peaks during the Cold War."],[1991,"USSR dissolves","Economic stagnation ends the Soviet Union; Russia is weakened for a decade."]]],
+["ind","Indians","#b58fc0","Maurya and Gupta eras, then the Mughals, before British rule.",[[-1500,5],[-320,40],[-250,60],[-180,15],[320,45],[550,20],[700,10],[1526,50],[1650,60],[1750,30],[1850,8],[1931,5],[1947,6],[1990,10],[2020,28]],[[-260,"Ashoka","Maurya emperor rules nearly all of India and spreads Buddhism."],[400,"Gupta Age","Classical era of mathematics, astronomy and art."],[1630,"Mughals","Akbar to Shah Jahan: the Taj Mahal and a rich empire."],[1947,"Independence","Britain leaves; India becomes the world’s largest democracy."],[2015,"Rising India","A fast-growing economy and the world’s largest population."]]],
+["mon","Mongolians","#ee9a5a","Genghis Khan’s successors ruled the largest contiguous land empire in history.",[[1150,0],[1206,30],[1260,100],[1300,80],[1368,20],[1400,0]],[[1215,"Genghis Khan","Unites the steppe tribes and storms China and Central Asia."],[1270,"Kublai Khan","Mongol rule stretches from Korea to Hungary."]]],
+["chi","Chinese","#e66a5e","Qin, Han, Tang, Song, Yuan, Ming and Qing: cycles of unity and fragmentation.",[[-2000,10],[-1000,15],[-221,40],[-100,60],[100,65],[220,25],[600,70],[750,85],[900,40],[1100,55],[1279,60],[1368,70],[1644,85],[1750,80],[1850,40],[1931,18],[1949,15],[1978,20],[1990,24],[2000,30],[2010,40],[2020,68]],[[-210,"Qin & Han","Qin Shi Huang unifies China; the Han dynasty follows."],[720,"Tang golden age","Cosmopolitan Chang’an, great poetry, trade and Buddhism."],[1700,"Qing empire","Manchu rulers govern a vast and populous empire."],[1949,"People’s Republic","Mao’s Communists win the civil war and reunify the mainland."],[1985,"Reform and opening","Deng Xiaoping’s market reforms launch decades of rapid growth."],[2010,"Passes Japan","Overtakes Japan as the world’s second-largest economy and begins to rival the US."]]],
+["jap","Japanese","#f5b6cc","Rapid modernization after 1868 made Japan Asia’s leading power.",[[1850,2],[1905,25],[1931,35],[1941,50],[1945,3],[1970,35],[1990,55],[2000,50],[2010,38],[2020,30]],[[1905,"Defeats Russia","First modern Asian power to beat a European one."],[1931,"Manchuria","Japan seizes Manchuria."],[1945,"Defeat and rebirth","Atomic bombs end the war; Japan is occupied, then rebuilds."],[1985,"Economic miracle","Second-largest economy and a world leader in cars and electronics."]]]];
+const Y0=-2000,Y1=2020,TOP=30,SEG=[[-2000,.8],[1700,1.6],[1900,3.2]],INK="#2b1d12";
+const yOf=y=>{let p=TOP;SEG.forEach(([a,k],i)=>{const b=i<SEG.length-1?SEG[i+1][0]:1e9;p+=Math.max(0,Math.min(y,b)-a)*k});return p},H=Math.round(yOf(Y1)+TOP),inv=p=>{let lo=Y0,hi=Y1;for(let n=0;n<30;n++){const m=(lo+hi)/2;yOf(m)<p?lo=m:hi=m}return lo},fmt=y=>y<0?-y+" B.C.":y+" A.D.";
+const pw=(c,y)=>{const k=c[4];if(y<k[0][0]||y>k[k.length-1][0])return 0;for(let i=1;i<k.length;i++)if(y<=k[i][0]){const a=k[i-1],b=k[i],t=(y-a[0])/(b[0]-a[0]||1);return a[1]+(b[1]-a[1])*(1-Math.cos(Math.PI*t))/2}return 0};
+const lay=y=>{const p=C.map(c=>pw(c,y)),t=p.reduce((a,b)=>a+b,0)||1;let a=0;return p.map(v=>{const l=a;a+=v/t;return[l,a,v]})};
+const wrap=(t,m)=>{const o=[];let l="";t.split(" ").forEach(w=>{if((l+" "+w).trim().length>m&&l){o.push(l);l=w}else l=(l+" "+w).trim()});o.push(l);return o};
+const sv=document.getElementById("sv"),tip=document.getElementById("tip");let W=900,g=null,pill=null;
+function build(){
+ W=Math.max(document.documentElement.clientWidth,900);sv.setAttribute("width",W);sv.setAttribute("height",H);
+ const rows=[];for(let y=Y0;y<=Y1;y+=5)rows.push([y,lay(y)]);
+ let s="";
+ C.forEach((c,i)=>{const L=[],R=[];rows.forEach(([y,l])=>{const Y=yOf(y).toFixed(1);L.push((l[i][0]*W).toFixed(1)+","+Y);R.push((l[i][1]*W).toFixed(1)+","+Y)});
+  s+=`<polygon class="band" points="${L.join(" ")} ${R.reverse().join(" ")}" fill="${c[2]}" stroke="#3b2a18" stroke-width=".7" stroke-linejoin="round"/>`});
+ for(let y=-2000;y<=2020;y+=(y>=1900?10:y>=1700?50:100)){const b=y%500==0||y==1950||y==2020,Y=yOf(y);s+=`<line x1="0" x2="${W}" y1="${Y}" y2="${Y}" stroke="#2b1d12" stroke-opacity="${b?.35:.12}" stroke-dasharray="${b?"":"3 5"}"/><text class="yl" x="6" y="${Y-3}">${fmt(y)}</text><text class="yl" x="${W-6}" y="${Y-3}" text-anchor="end">${fmt(y)}</text>`}
+ 
+ C.forEach((c,i)=>{const k=c[4],f=k[0][0],e=k[k.length-1][0];
+  const one=c[0]=="usa"||c[0]=="jap";let by=0,bf=0;if(one)for(let y=f;y<=e;y+=5){const py=yOf(y);if(c[5].some(n=>Math.abs(yOf(n[0])-py)<50))continue;const l=lay(y)[i],f2=Math.min(26,(l[1]-l[0])*W*.9/(c[1].length*.56));if(f2>bf){bf=f2;by=y}}let last=-1e9;for(let y=f;y<=e;y+=5){const py=yOf(y);if(py-last<160||(one&&y!=by)||c[5].some(n=>Math.abs(yOf(n[0])-py)<50))continue;const l=lay(y)[i],w=(l[1]-l[0])*W,nt=c[0]=="rus"&&(y>=1991||y<1917)?"Russia":c[1],fs=Math.min(26,w*.9/(nt.length*.56));
+   if(fs>=11&&(last=py,1))s+=`<text class="nm" x="${(l[0]+l[1])*W/2}" y="${yOf(y)+fs/3}" font-size="${fs}" text-anchor="middle">${nt.toUpperCase()}</text>`}
+  c[5].forEach((n,j)=>{const l=lay(n[0])[i],w=(l[1]-l[0])*W,m=Math.floor(w*.88/5.9);if(m<9)return;const ls=wrap(n[1],m);if(ls.length>4)return;const x=(l[0]+l[1])*W/2;
+   s+=`<text class="nt" data-i="${i}" data-n="${j}" x="${x}" y="${yOf(n[0])-(ls.length-1)*7+4}" text-anchor="middle">${ls.map((t,q)=>`<tspan x="${x}" dy="${q?14:0}">${t}</tspan>`).join("")}</text>`})});
+ s+=`<line id="gl" x1="0" x2="${W}" y1="-9" y2="-9" stroke="#c0392b" stroke-width="1.5" pointer-events="none"/>`;
+ sv.innerHTML=s;g=document.getElementById("gl");
+}
+function show(e){
+ const r=sv.getBoundingClientRect(),x=e.clientX-r.left,y=inv(e.clientY-r.top);
+ if(y<Y0||y>Y1){tip.style.display="none";return}
+ g.setAttribute("y1",yOf(y));g.setAttribute("y2",yOf(y));
+ const L=lay(y);let i=L.findIndex(v=>v[2]>0&&x/W>=v[0]&&x/W<=v[1]);const t=e.target.closest&&e.target.closest("[data-n]");
+ if(t)i=+t.dataset.i;if(i<0){tip.style.display="none";return}
+ const c=C[i];let n=t?c[5][+t.dataset.n]:c[5].filter(a=>Math.abs(a[0]-y)<=70).sort((a,b)=>Math.abs(a[0]-y)-Math.abs(b[0]-y))[0];
+ tip.innerHTML=`<h3 style="border-color:${c[2]}">${c[1]}</h3><small>${fmt(Math.round(y))} · about ${Math.round((L[i][1]-L[i][0])*100)}% of world power</small>${n?`<b>${n[1]}</b> (${fmt(n[0])})<br>${n[2]}`:c[3]}`;
+ tip.style.display="block";const w=tip.offsetWidth,h=tip.offsetHeight;
+ tip.style.left=Math.max(6,e.clientX+18+w>innerWidth?e.clientX-18-w:e.clientX+18)+"px";tip.style.top=Math.max(6,e.clientY+18+h>innerHeight?e.clientY-18-h:e.clientY+18)+"px";
+}
+sv.addEventListener("mousemove",show);sv.addEventListener("click",show);sv.addEventListener("mouseleave",()=>{tip.style.display="none"});
+const leg=document.getElementById("leg");
+C.forEach(c=>{const b=document.createElement("button");b.textContent=c[1];b.style.background=c[2];b.onclick=()=>{const pk=c[4].reduce((m,a)=>a[1]>m[1]?a:m);scrollTo({top:sv.getBoundingClientRect().top+scrollY+yOf(pk[0])-innerHeight/3,behavior:"smooth"})};leg.appendChild(b)});
+document.getElementById("th").onclick=()=>{const d=document.documentElement,dk=d.dataset.theme?d.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dk?"light":"dark"};
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(build,150)});
+build();
+</script></body></html>
