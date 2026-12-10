@@ -32,6 +32,8 @@ svg{display:block;cursor:crosshair}
 #tip h3{margin:0 0 6px;font:700 15px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding-left:8px;border-left:6px solid}
 #tip small{color:var(--mut);display:block;margin-bottom:8px}
 #details,.mobile-hint{display:none}
+#back-top{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:8;min-height:44px;padding:9px 14px;background:var(--paper);color:var(--ink);border:3px double var(--ink);border-radius:2px;box-shadow:0 3px 12px #0002;font:500 13px/1.25 Oswald,Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+#back-top:hover,#back-top:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media (max-width:767px){
  h1{font-size:clamp(32px,9vw,69px)}
  #leg button{min-height:44px}
@@ -57,6 +59,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:16px 16px 36px;
 <div id="year-badge" role="note" aria-label="Current chart year" hidden>2000 B.C.</div>
 <section id="details" aria-label="Selected history" aria-live="polite" aria-atomic="true"><p>Tap a band to see its name, year, and historical events here.</p></section>
 <div id="tip"></div>
+<button id="back-top" type="button" hidden>↑ Back to top</button>
 <footer>A recreation inspired by John B. Sparks’s 1931 Histomap (Rand McNally). Power values are illustrative estimates, not exact historical data. Sparks’s chart ended in 1931; the 1931–2020 extension is my own addition, drawn on a stretched time scale so modern events stay readable.</footer>
 <script>
 const C=[
@@ -157,11 +160,21 @@ function show(e){
  tip.style.left=Math.max(6,e.clientX+18+w>innerWidth?e.clientX-18-w:e.clientX+18)+"px";tip.style.top=Math.max(6,e.clientY+18+h>innerHeight?e.clientY-18-h:e.clientY+18)+"px";
 }
 sv.addEventListener("mousemove",show);sv.addEventListener("click",show);sv.addEventListener("mouseleave",()=>{tip.style.display="none";updateYearBadge()});
+const backTop=document.getElementById("back-top");
+function updateBackTop(){backTop.hidden=scrollY<250&&(!phone.matches||box.scrollTop<200)}
+backTop.onclick=()=>{
+ const behavior=matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth";
+ tip.style.display="none";
+ box.scrollTo({top:0,behavior});
+ scrollTo({top:0,behavior});
+ document.querySelector("#leg button").focus({preventScroll:true});
+};
+updateBackTop();
 let scrollFrame;
 function onChartScroll(){
  tip.style.display="none";
  if(scrollFrame)return;
- scrollFrame=requestAnimationFrame(()=>{scrollFrame=null;updateYearBadge()});
+ scrollFrame=requestAnimationFrame(()=>{scrollFrame=null;updateYearBadge();updateBackTop()});
 }
 addEventListener("scroll",onChartScroll,{passive:true});
 box.addEventListener("scroll",onChartScroll,{passive:true});
