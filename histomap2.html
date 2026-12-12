@@ -161,12 +161,36 @@ function show(e){
 }
 sv.addEventListener("mousemove",show);sv.addEventListener("click",show);sv.addEventListener("mouseleave",()=>{tip.style.display="none";updateYearBadge()});
 const backTop=document.getElementById("back-top");
+let jumpFrame=null;
+function cancelJump(){cancelAnimationFrame(jumpFrame);jumpFrame=null}
+// Let a wheel, touch, or keyboard gesture take over immediately.
+addEventListener("wheel",cancelJump,{passive:true});
+addEventListener("touchstart",cancelJump,{passive:true});
+addEventListener("pointerdown",cancelJump,{passive:true});
+addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","PageUp","PageDown","Home","End"," ","Escape","Tab"].includes(e.key))cancelJump()});
+addEventListener("resize",cancelJump);
+function glideTo(pageTop,chartTop=box.scrollTop){
+ cancelJump();tip.style.display="none";
+ const pageStart=scrollY,chartStart=box.scrollTop;
+ const pageEnd=Math.max(0,Math.min(pageTop,document.documentElement.scrollHeight-innerHeight));
+ const chartEnd=Math.max(0,Math.min(chartTop,box.scrollHeight-box.clientHeight));
+ const distance=Math.max(Math.abs(pageEnd-pageStart),Math.abs(chartEnd-chartStart));
+ const move=t=>{scrollTo({top:pageStart+(pageEnd-pageStart)*t,behavior:"instant"});box.scrollTo({top:chartStart+(chartEnd-chartStart)*t,behavior:"instant"})};
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches||distance<1){move(1);return}
+ // Longer journeys get more time, with a gentle acceleration and landing.
+ const duration=Math.min(1500,550+Math.sqrt(distance)*16);
+ let started;
+ function frame(now){
+  if(started==null)started=now;
+  const t=Math.min(1,(now-started)/duration),ease=t*t*t*(t*(t*6-15)+10);
+  move(ease);
+  jumpFrame=t<1?requestAnimationFrame(frame):null;
+ }
+ jumpFrame=requestAnimationFrame(frame);
+}
 function updateBackTop(){backTop.hidden=scrollY<250&&(!phone.matches||box.scrollTop<200)}
 backTop.onclick=()=>{
- const behavior=matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth";
- tip.style.display="none";
- box.scrollTo({top:0,behavior});
- scrollTo({top:0,behavior});
+ glideTo(0,0);
  document.querySelector("#leg button").focus({preventScroll:true});
 };
 updateBackTop();
@@ -179,7 +203,14 @@ function onChartScroll(){
 addEventListener("scroll",onChartScroll,{passive:true});
 box.addEventListener("scroll",onChartScroll,{passive:true});
 const leg=document.getElementById("leg");
-C.forEach((c,i)=>{const b=document.createElement("button");b.textContent=c[1];b.style.background=c[2];b.onclick=()=>{const pk=c[4].reduce((m,a)=>a[1]>m[1]?a:m);if(phone.matches){selectMobile(i,pk[0],null);box.scrollTo({top:yOf(pk[0])-box.clientHeight/3,behavior:"instant"});box.scrollIntoView({behavior:"smooth",block:"start"})}else scrollTo({top:sv.getBoundingClientRect().top+scrollY+yOf(pk[0])-innerHeight/3,behavior:"smooth"})};leg.appendChild(b)});
+C.forEach((c,i)=>{const b=document.createElement("button");b.textContent=c[1];b.style.background=c[2];b.onclick=()=>{
+ const pk=c[4].reduce((m,a)=>a[1]>m[1]?a:m);
+ if(phone.matches){
+  selectMobile(i,pk[0],null);
+  const safeTop=parseFloat(getComputedStyle(document.documentElement).paddingTop)||0;
+  glideTo(box.getBoundingClientRect().top+scrollY-safeTop,yOf(pk[0])-box.clientHeight/3);
+ }else glideTo(sv.getBoundingClientRect().top+scrollY+yOf(pk[0])-innerHeight/3);
+};leg.appendChild(b)});
 document.getElementById("th").onclick=()=>{const d=document.documentElement,dk=d.dataset.theme?d.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dk?"light":"dark"};
 let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(build,150)});
 build();
