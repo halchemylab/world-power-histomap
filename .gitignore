@@ -1,0 +1,10 @@
+# Local editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local Python preview tooling
+__pycache__/
+.venv/
