@@ -129,7 +129,12 @@ civilizations.forEach((c,i)=>{const b=document.createElement("button");b.textCon
   glideTo(box.getBoundingClientRect().top+scrollY-safeTop,yOf(pk[0])-box.clientHeight/3);
  }else glideTo(sv.getBoundingClientRect().top+scrollY+yOf(pk[0])-innerHeight/3);
 };leg.appendChild(b)});
-document.getElementById("th").onclick=()=>{const d=document.documentElement,dk=d.dataset.theme?d.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dk?"light":"dark"};
+document.getElementById("th").onclick=()=>{
+ const {dataset}=document.documentElement;
+ const dark=dataset.theme ? dataset.theme==="dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+ dataset.theme=dark?"light":"dark";
+ try { localStorage.setItem("histomap.theme",dataset.theme); } catch {} // Keep the change for this page.
+};
 let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(build,150)});
 build();
 document.fonts.ready.then(fitMobileLabels);
