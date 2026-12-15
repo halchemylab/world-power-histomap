@@ -108,6 +108,7 @@ function glideTo(pageTop,chartTop=box.scrollTop){
 }
 function updateBackTop(){backTop.hidden=scrollY<250&&(!phone.matches||box.scrollTop<200)}
 backTop.onclick=()=>{
+ if(linkedIndex()>=0)history.replaceState(null,"",location.href.split("#")[0]);
  glideTo(0,0);
  document.querySelector("#leg button").focus({preventScroll:true});
 };
@@ -121,14 +122,34 @@ function onChartScroll(){
 addEventListener("scroll",onChartScroll,{passive:true});
 box.addEventListener("scroll",onChartScroll,{passive:true});
 const leg=document.getElementById("leg");
-civilizations.forEach((c,i)=>{const b=document.createElement("button");b.textContent=c.name;b.style.background=c.color;b.onclick=()=>{
+function jumpToPeak(i){
+ const c=civilizations[i];
  const pk=c.power.reduce((m,a)=>a[1]>m[1]?a:m);
  if(phone.matches){
   selectMobile(i,pk[0],null);
   const safeTop=parseFloat(getComputedStyle(document.documentElement).paddingTop)||0;
   glideTo(box.getBoundingClientRect().top+scrollY-safeTop,yOf(pk[0])-box.clientHeight/3);
  }else glideTo(sv.getBoundingClientRect().top+scrollY+yOf(pk[0])-innerHeight/3);
-};leg.appendChild(b)});
+}
+function linkedIndex(){
+ const id=location.hash.slice(1).toLowerCase();
+ return civilizations.findIndex(c=>c.id===(id==="rome"?"rom":id));
+}
+function followLink(){
+ const i=linkedIndex();
+ if(i>=0)jumpToPeak(i);
+}
+civilizations.forEach((c,i)=>{
+ const b=document.createElement("button");
+ b.textContent=c.name;
+ b.style.background=c.color;
+ b.onclick=()=>{
+  if(linkedIndex()===i)jumpToPeak(i);
+  else location.hash=c.id==="rom"?"rome":c.id;
+ };
+ leg.appendChild(b);
+});
+addEventListener("hashchange",followLink);
 document.getElementById("th").onclick=()=>{
  const {dataset}=document.documentElement;
  const dark=dataset.theme ? dataset.theme==="dark" : matchMedia("(prefers-color-scheme:dark)").matches;
@@ -137,4 +158,7 @@ document.getElementById("th").onclick=()=>{
 };
 let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(build,150)});
 build();
-document.fonts.ready.then(fitMobileLabels);
+document.fonts.ready.then(()=>{
+ fitMobileLabels();
+ followLink();
+});
