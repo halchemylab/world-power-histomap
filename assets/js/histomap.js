@@ -1,7 +1,7 @@
 const civilizations = HISTOMAP_DATA;
 
 const Y0=-2000,Y1=2020,TOP=30,SEG=[[-2000,.8],[1700,1.6],[1900,3.2]],INK="#2b1d12";
-const yOf=y=>{let p=TOP;SEG.forEach(([a,k],i)=>{const b=i<SEG.length-1?SEG[i+1][0]:1e9;p+=Math.max(0,Math.min(y,b)-a)*k});return p},H=Math.round(yOf(Y1)+TOP),inv=p=>{let lo=Y0,hi=Y1;for(let n=0;n<30;n++){const m=(lo+hi)/2;yOf(m)<p?lo=m:hi=m}return lo},fmt=y=>y<0?-y+" B.civilizations.":y+" A.D.";
+const yOf=y=>{let p=TOP;SEG.forEach(([a,k],i)=>{const b=i<SEG.length-1?SEG[i+1][0]:1e9;p+=Math.max(0,Math.min(y,b)-a)*k});return p},H=Math.round(yOf(Y1)+TOP),inv=p=>{let lo=Y0,hi=Y1;for(let n=0;n<30;n++){const m=(lo+hi)/2;yOf(m)<p?lo=m:hi=m}return lo},fmt=y=>y<0?-y+" B.C.":y+" A.D.";
 const pw=(c,y)=>{const k=c.power;if(y<k[0][0]||y>k[k.length-1][0])return 0;for(let i=1;i<k.length;i++)if(y<=k[i][0]){const a=k[i-1],b=k[i],t=(y-a[0])/(b[0]-a[0]||1);return a[1]+(b[1]-a[1])*(1-Math.cos(Math.PI*t))/2}return 0};
 const lay=y=>{const p=civilizations.map(c=>pw(c,y)),t=p.reduce((a,b)=>a+b,0)||1;let a=0;return p.map(v=>{const l=a;a+=v/t;return[l,a,v]})};
 const wrap=(t,m)=>{const o=[];let l="";t.split(" ").forEach(w=>{if((l+" "+w).trim().length>m&&l){o.push(l);l=w}else l=(l+" "+w).trim()});o.push(l);return o};
