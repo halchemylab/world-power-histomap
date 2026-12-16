@@ -4,6 +4,10 @@ An interactive chart of relative world power from 2000 B.C. to A.D. 2020, inspir
 
 Power values are illustrative estimates, not exact historical measurements. The extension after 1931 is an original addition. Time is stretched after 1700 and again after 1900 to keep recent history readable.
 
+## Share a civilization
+
+Click or tap a civilization’s name above the chart, then copy the URL from your browser’s address bar. For example, selecting **Romans** adds `#rome` to the URL. Anyone who opens the link jumps to Rome’s peak. The link saves the civilization, so scrolling to a different year won’t change where it opens.
+
 ## Repository layout
 
 ```text
